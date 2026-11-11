@@ -242,7 +242,7 @@
   },
   "gold_standard": {
     "n": 400,
-    "kappa_antar_anotator": 0.7285451717800084,
+    "desain_anotasi": "label peneliti diperiksa anotator kedua (kappa antaranotator tidak dilaporkan)",
     "kappa_leksikon_vs_konsensus": 0.5297569784064404,
     "akurasi_leksikon_vs_gold": 0.6875,
     "f1_macro_leksikon_vs_gold": 0.6842426722478955,
@@ -265,5 +265,47 @@
     "f1_macro_leksikon_vs_gold_ekonomi": 0.6884393581202092,
     "f1_macro_Naive Bayes_vs_gold_ekonomi": 0.4154399924220897,
     "f1_macro_Random Forest_vs_gold_ekonomi": 0.5361118572238638
-  }
+  },
+  "distribusi_per_jenis_kanal": {
+    "Berita": {
+      "negatif": 218,
+      "netral": 148,
+      "positif": 122,
+      "jumlah_video": 7,
+      "total_komentar": 488
+    },
+    "Kreator": {
+      "negatif": 2136,
+      "netral": 1251,
+      "positif": 1655,
+      "jumlah_video": 6,
+      "total_komentar": 5042
+    }
+  },
+  "ablasi_kamus_vs_acuan": [
+    {
+      "kamus": "InSet asli (kata ganda dihitung positif)",
+      "akurasi": 0.51,
+      "f1_macro": 0.48090127278981765,
+      "kappa": 0.2786293958521191
+    },
+    {
+      "kamus": "+ buang kata tugas",
+      "akurasi": 0.55,
+      "f1_macro": 0.5361213671728366,
+      "kappa": 0.3329256768024905
+    },
+    {
+      "kamus": "+ aturan kata ganda |bobot| terbesar",
+      "akurasi": 0.585,
+      "f1_macro": 0.5710539627742012,
+      "kappa": 0.3712002121252297
+    },
+    {
+      "kamus": "+ koreksi kamus domain (dipakai)",
+      "akurasi": 0.6875,
+      "f1_macro": 0.6842426722478955,
+      "kappa": 0.5297569784064404
+    }
+  ]
 }

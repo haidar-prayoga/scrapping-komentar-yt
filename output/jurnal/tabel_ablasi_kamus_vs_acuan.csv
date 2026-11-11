@@ -1,0 +1,5 @@
+kamus,akurasi,f1_macro,kappa
+InSet asli (kata ganda dihitung positif),0.5100,0.4809,0.2786
++ buang kata tugas,0.5500,0.5361,0.3329
++ aturan kata ganda |bobot| terbesar,0.5850,0.5711,0.3712
++ koreksi kamus domain (dipakai),0.6875,0.6842,0.5298

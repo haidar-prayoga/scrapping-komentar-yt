@@ -108,6 +108,14 @@ TEST_SIZE    = 0.2
 N_FOLDS      = 5
 N_BINS       = 10        # jumlah bin ECE
 ANOTASI_N    = 400       # ukuran sampel anotasi manual (300-500)
+# Desain anotasi (lihat proposal, Batasan Masalah): label manual disusun oleh peneliti
+# lalu DIPERIKSA anotator kedua (bukan dua anotator independen). Karena itu kesepakatan
+# antaranotator TIDAK dilaporkan; Cohen's Kappa hanya dipakai untuk label leksikon vs
+# label acuan. Ubah ke True hanya jika anotator kedua melabeli secara buta & terpisah.
+ANOTASI_INDEPENDEN = False
+# Kanal berita (selain ini dianggap kreator edukasi finansial) -> analisis per jenis kanal
+KANAL_BERITA = {'KOMPASTV JAWA TIMUR', 'kumparan', 'Kompas.com', 'METRO TV', 'Nusantara TV',
+                'CNN Indonesia', 'Suaradotcom'}
 TFIDF_PARAMS = dict(max_features=5000, ngram_range=(1, 2), min_df=2)
 
 # --- parameter pelabelan: SATU sumber kebenaran di sentimen_inset.py ---------
@@ -825,16 +833,21 @@ if os.path.exists(ANOTASI_DONE):
               "Regenerate sampel jika data berubah.")
     gold = gold[gold['id_komentar'].isin(ids_uji)]
     if len(gold) > 0:
-        kappa_antar = cohen_kappa_score(gold['anotator_1'], gold['anotator_2'])
+        if ANOTASI_INDEPENDEN:
+            kappa_antar = cohen_kappa_score(gold['anotator_1'], gold['anotator_2'])
         pos_uji = pd.Series(np.arange(len(idx_test)),
                             index=df_clean.loc[idx_test, 'id_komentar'].values)
         ix = pos_uji.loc[gold['id_komentar']].values
         lab_leks = df_clean.set_index('id_komentar').loc[gold['id_komentar'], 'label'].values
         gold_y = gold['label_konsensus'].values
-        out_gold = {'n': int(len(gold)), 'kappa_antar_anotator': float(kappa_antar),
+        out_gold = {'n': int(len(gold)),
+                    'desain_anotasi': ('dua anotator independen' if ANOTASI_INDEPENDEN else
+                                       'label peneliti diperiksa anotator kedua (kappa antaranotator tidak dilaporkan)'),
                     'kappa_leksikon_vs_konsensus': float(cohen_kappa_score(lab_leks, gold_y)),
                     'akurasi_leksikon_vs_gold': float(accuracy_score(gold_y, lab_leks)),
                     'f1_macro_leksikon_vs_gold': float(f1_score(gold_y, lab_leks, average='macro'))}
+        if ANOTASI_INDEPENDEN:
+            out_gold['kappa_antar_anotator'] = float(kappa_antar)
         for nama in ('Naive Bayes', 'Random Forest'):
             yp = hasil_evaluasi[nama]['y_pred'][ix]
             out_gold[f'akurasi_{nama}_vs_gold'] = float(accuracy_score(gold_y, yp))
@@ -1016,6 +1029,124 @@ for sentimen, cmap_wc in [('positif', 'Greens'), ('negatif', 'Reds'), ('netral',
         plt.savefig(os.path.join(DIR_OUTPUT, f'wordcloud_{sentimen}.png'), dpi=300)
         plt.close()
 print("[OK] Semua gambar tersimpan di output/.")
+
+
+# =============================================================================
+# 11b. TABEL & GAMBAR UNTUK ARTIKEL JURNAL (output/jurnal/)
+#      Gambar: JPEG 300 dpi, hitam-putih, diagram batang berarsir (ketentuan STORAGE)
+# =============================================================================
+print("\n" + "=" * 70)
+print("11b. TABEL & GAMBAR JURNAL -> output/jurnal/")
+print("=" * 70)
+DIR_JURNAL = os.path.join(DIR_OUTPUT, 'jurnal')
+os.makedirs(DIR_JURNAL, exist_ok=True)
+plt.rcParams.update({'font.family': 'serif', 'font.serif': ['Times New Roman', 'DejaVu Serif'],
+                     'font.size': 10})
+
+
+def simpan_jpg(fig, nama):
+    fig.savefig(os.path.join(DIR_JURNAL, nama), dpi=300, format='jpg',
+                bbox_inches='tight', pil_kwargs={'quality': 95})
+    plt.close(fig)
+
+
+# --- Tabel: sumber data per jenis kanal ------------------------------------------
+if os.path.exists(META_CSV):
+    mv = pd.read_csv(META_CSV)
+    mv['kanal'] = mv['kanal'].astype(str).str.strip()
+    mv['jenis_kanal'] = np.where(mv['kanal'].isin(KANAL_BERITA), 'Berita', 'Kreator')
+    peta_jenis = dict(zip(mv['url'], mv['jenis_kanal']))
+    jenis = df_clean['video'].map(peta_jenis)
+    if jenis.notna().all():
+        tb = pd.crosstab(jenis, df_clean['label'])
+        tb['jumlah_video'] = mv.groupby('jenis_kanal').size()
+        tb['total_komentar'] = tb[['negatif', 'netral', 'positif']].sum(axis=1)
+        tb.to_csv(os.path.join(DIR_JURNAL, 'tabel_distribusi_per_jenis_kanal.csv'))
+        RINGKASAN['distribusi_per_jenis_kanal'] = {
+            j: {k: int(v) for k, v in tb.loc[j].items()} for j in tb.index}
+        print(tb)
+
+# --- Tabel: ablasi penyesuaian kamus terhadap label acuan --------------------------
+if 'gold' in globals() and len(gold) > 0:
+    gy = gold['label_konsensus'].values
+    teks_gold = df_clean.set_index('id_komentar').loc[gold['id_komentar'], 'komentar'].values
+    varian = [
+        ('InSet asli (kata ganda dihitung positif)', dict(stop_words=set(), koreksi_csv=None,
+                                                         overlap_rule='positif', buang_stopword=False)),
+        ('+ buang kata tugas', dict(stop_words=stop_words, koreksi_csv=None, overlap_rule='positif')),
+        ('+ aturan kata ganda |bobot| terbesar', dict(stop_words=stop_words, koreksi_csv=None,
+                                                      overlap_rule=OVERLAP_RULE)),
+        ('+ koreksi kamus domain (dipakai)', dict(stop_words=stop_words, koreksi_csv=KOREKSI_CSV,
+                                                  overlap_rule=OVERLAP_RULE)),
+    ]
+    baris_ab = []
+    for nama_v, kw in varian:
+        Kv = si.bangun_kamus(POS_TXT, NEG_TXT, **kw)
+        lab_v = [si.label_klausa(si.parse_klausa(t), Kv['pos'], Kv['neg'])[0] for t in teks_gold]
+        baris_ab.append({'kamus': nama_v, 'akurasi': accuracy_score(gy, lab_v),
+                         'f1_macro': f1_score(gy, lab_v, average='macro'),
+                         'kappa': cohen_kappa_score(gy, lab_v)})
+    df_ab = pd.DataFrame(baris_ab)
+    df_ab.to_csv(os.path.join(DIR_JURNAL, 'tabel_ablasi_kamus_vs_acuan.csv'), index=False,
+                 float_format='%.4f')
+    RINGKASAN['ablasi_kamus_vs_acuan'] = baris_ab
+    print(df_ab.round(4).to_string(index=False))
+
+# --- Gambar: perbandingan kinerja (batang berarsir, hitam-putih) ---------------------
+kol = ['Akurasi', 'Precision_macro', 'Recall_macro', 'F1_macro']
+lbl = ['Akurasi', 'Presisi\n(macro)', 'Recall\n(macro)', 'F1-Score\n(macro)']
+mdl = [('Naive Bayes', 'NBC', '///', 'white'),
+       ('Naive Bayes (prior seragam)', 'NBC (prior seragam)', '...', 'white'),
+       ('Random Forest', 'RFC', 'xxx', '#BFBFBF')]
+fig, ax = plt.subplots(figsize=(6.5, 3.4))
+xb, wb = np.arange(len(kol)), 0.26
+for k_, (nm, lab_m, hatch, fc) in enumerate(mdl):
+    v = [hasil_evaluasi[nm][c] * 100 for c in kol]
+    bars = ax.bar(xb + (k_ - 1) * wb, v, wb, label=lab_m, hatch=hatch, facecolor=fc,
+                  edgecolor='black', linewidth=0.8)
+    for b_ in bars:
+        ax.text(b_.get_x() + b_.get_width() / 2, b_.get_height() + 1, f'{b_.get_height():.1f}',
+                ha='center', va='bottom', fontsize=7)
+ax.set_xticks(xb)
+ax.set_xticklabels(lbl)
+ax.set_ylabel('Nilai (%)')
+ax.set_ylim(0, 85)
+ax.legend(frameon=False, ncol=3, loc='upper center', bbox_to_anchor=(0.5, 1.13), fontsize=8)
+for sp_ in ('top', 'right'):
+    ax.spines[sp_].set_visible(False)
+simpan_jpg(fig, 'gambar_kinerja_model.jpg')
+
+# --- Gambar: reliability diagram (hitam-putih) --------------------------------------
+fig, ax = plt.subplots(figsize=(4.6, 4.0))
+ax.plot([0, 1], [0, 1], linestyle=':', color='black', linewidth=1, label='Kalibrasi sempurna')
+for nm, lab_m, mk_, ls_ in [('Naive Bayes', 'NBC', 'o', '--'), ('Random Forest', 'RFC', 's', '-')]:
+    tbin = analisis[nm]['tabel_bin'].dropna()
+    ax.plot(tbin['conf'], tbin['acc'], marker=mk_, linestyle=ls_, color='black',
+            markerfacecolor='white' if mk_ == 'o' else 'black', linewidth=1, markersize=5,
+            label=f"{lab_m} (ECE = {analisis[nm]['ece_10bin']:.3f})")
+ax.set_xlabel('Rata-rata keyakinan per interval')
+ax.set_ylabel('Akurasi per interval')
+ax.set_xlim(0.3, 1.0)
+ax.set_ylim(0.3, 1.02)
+ax.legend(frameon=False, fontsize=8, loc='upper left')
+for sp_ in ('top', 'right'):
+    ax.spines[sp_].set_visible(False)
+simpan_jpg(fig, 'gambar_reliability_diagram.jpg')
+
+# --- Gambar: confusion matrix (skala abu-abu) ---------------------------------------
+fig, axs = plt.subplots(1, 2, figsize=(6.5, 2.9))
+for ax, nm, lab_m in zip(axs, ['Naive Bayes', 'Random Forest'], ['NBC', 'RFC']):
+    cm_ = confusion_matrix(y_test, hasil_evaluasi[nm]['y_pred'], labels=labels_order)
+    sns.heatmap(cm_, annot=True, fmt='d', cmap='Greys', cbar=False, ax=ax,
+                linewidths=0.5, linecolor='black', annot_kws={'fontsize': 9},
+                xticklabels=[l.capitalize() for l in labels_order],
+                yticklabels=[l.capitalize() for l in labels_order])
+    ax.set_title(lab_m, fontsize=10)
+    ax.set_xlabel('Prediksi')
+    ax.set_ylabel('Aktual')
+plt.tight_layout()
+simpan_jpg(fig, 'gambar_confusion_matrix.jpg')
+print(f"[OK] Tabel & gambar jurnal tersimpan di {DIR_JURNAL}")
 
 
 # =============================================================================
