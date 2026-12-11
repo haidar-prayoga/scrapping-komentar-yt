@@ -1,3 +1,0 @@
-model,akurasi_mean,akurasi_std,f1_macro_mean,f1_macro_std
-Naive Bayes,0.557412,0.010370,0.465163,0.016895
-Random Forest,0.631783,0.012385,0.622747,0.012846
