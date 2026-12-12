@@ -1,28 +1,12 @@
 """
-=============================================================================
-  PENGUMPULAN DATA: SCRAPING KOMENTAR YOUTUBE
-  Pustaka : youtube-comment-downloader (tanpa API key)
-  Masukan : data/raw/daftar_video.txt  (satu URL atau ID video per baris;
-            baris diawali '#' diabaikan)
-  Keluaran: data/raw/komentar_raw.csv  (dibaca oleh main.py)
------------------------------------------------------------------------------
-  Kolom keluaran:
-    komentar           teks komentar asli
-    likes              jumlah suka (angka; "1,2 rb"/"1.2K" dikonversi)
-    tanggal            waktu relatif dari YouTube, mis. "4 bulan yang lalu"
-    tanggal_perkiraan  tanggal absolut perkiraan (dari time_parsed) -> YYYY-MM-DD
-    video              URL video
-    cid                ID komentar YouTube
-    balasan            True jika komentar merupakan balasan
------------------------------------------------------------------------------
-  Cara pakai:
-    pip install youtube-comment-downloader
-    python scraping_komentar.py              # menimpa komentar_raw.csv
-    python scraping_komentar.py --tambah     # menambahkan ke file yang ada
+Pengumpulan data komentar YouTube memakai `youtube-comment-downloader` (tanpa API key).
 
-  PERINGATAN: menjalankan ulang scraping akan mengubah data mentah, sehingga
-  split_ids.csv dan sampel anotasi otomatis dibuat ulang oleh main.py.
-=============================================================================
+Masukan : data/raw/daftar_video.txt  (satu URL atau ID video per baris; '#' diabaikan)
+Keluaran: data/raw/komentar_raw.csv
+
+Pemakaian:
+  python scripts/scraping_komentar.py          # menimpa komentar_raw.csv
+  python scripts/scraping_komentar.py --tambah # menambahkan ke file yang ada
 """
 import os
 import re
@@ -33,14 +17,14 @@ from datetime import datetime, timezone
 import pandas as pd
 
 try:
-    from youtube_comment_downloader import YoutubeCommentDownloader, SORT_BY_RECENT
+    from youtube_comment_downloader import SORT_BY_RECENT, YoutubeCommentDownloader
 except ImportError:
     sys.exit("Pasang dulu: pip install youtube-comment-downloader")
 
-BASE = os.path.dirname(os.path.abspath(__file__))
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IN_TXT = os.path.join(BASE, 'data', 'raw', 'daftar_video.txt')
 OUT_CSV = os.path.join(BASE, 'data', 'raw', 'komentar_raw.csv')
-JEDA_ANTAR_VIDEO = 2.0   # detik, agar tidak membebani server
+JEDA_ANTAR_VIDEO = 2.0
 
 
 def ke_url(item: str) -> str:
@@ -49,7 +33,7 @@ def ke_url(item: str) -> str:
 
 
 def parse_likes(v) -> int:
-    """'1,2 rb' / '1.2K' / '3' -> int."""
+    """Mengonversi format jumlah suka ('1,2 rb', '1.2K', '3') menjadi integer."""
     if v is None:
         return 0
     s = str(v).strip().lower().replace(' ', '')
@@ -78,13 +62,15 @@ def main():
                     'komentar': c.get('text', ''),
                     'likes': parse_likes(c.get('votes')),
                     'tanggal': c.get('time', ''),
-                    'tanggal_perkiraan': (datetime.fromtimestamp(tp, tz=timezone.utc).date().isoformat()
-                                          if tp else None),
+                    'tanggal_perkiraan': (
+                        datetime.fromtimestamp(tp, tz=timezone.utc).date().isoformat()
+                        if tp else None
+                    ),
                     'video': url,
                     'cid': c.get('cid'),
                     'balasan': bool(c.get('reply', False)),
                 })
-        except Exception as e:                      # video privat/dihapus/komentar dimatikan
+        except Exception as e:
             print(f"[GAGAL] {url}: {e}")
         print(f"[OK] {url}: {len(rows) - n0:,} komentar")
         time.sleep(JEDA_ANTAR_VIDEO)
@@ -93,7 +79,7 @@ def main():
     if '--tambah' in sys.argv and os.path.exists(OUT_CSV):
         lama = pd.read_csv(OUT_CSV)
         baru = pd.concat([lama, baru], ignore_index=True)
-        if 'cid' in baru.columns:                  # dedup hanya baris yang punya cid
+        if 'cid' in baru.columns:
             ada = baru['cid'].notna()
             baru = pd.concat([baru[~ada], baru[ada].drop_duplicates(subset='cid', keep='first')])
     baru.to_csv(OUT_CSV, index=False, encoding='utf-8-sig')

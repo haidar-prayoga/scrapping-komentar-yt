@@ -2,6 +2,6 @@ model,kelas_prediksi,n,confidence_rata2,akurasi_pada_kelas
 Naive Bayes,negatif,795,0.563127,0.525786
 Naive Bayes,netral,72,0.446386,0.638889
 Naive Bayes,positif,239,0.530981,0.702929
-Random Forest,negatif,491,0.613981,0.678208
-Random Forest,netral,386,0.675069,0.533679
-Random Forest,positif,229,0.631826,0.716157
+Random Forest,negatif,417,0.595001,0.688249
+Random Forest,netral,420,0.691709,0.497619
+Random Forest,positif,269,0.604620,0.628253

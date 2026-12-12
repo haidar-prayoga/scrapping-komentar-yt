@@ -106,13 +106,13 @@
       "F1_weighted": 0.5289453848755546
     },
     "Random Forest": {
-      "Akurasi": 0.635623869801085,
-      "Precision_macro": 0.6426812336747981,
-      "Recall_macro": 0.634897495375651,
-      "F1_macro": 0.6241900488475831,
-      "Precision_weighted": 0.6537990098441074,
-      "Recall_weighted": 0.635623869801085,
-      "F1_weighted": 0.631712204280264
+      "Akurasi": 0.6012658227848101,
+      "Precision_macro": 0.6047070787342511,
+      "Recall_macro": 0.6106089117863587,
+      "F1_macro": 0.5950686400686401,
+      "Precision_weighted": 0.620731049490221,
+      "Recall_weighted": 0.6012658227848101,
+      "F1_weighted": 0.6003113647100988
     },
     "Naive Bayes (prior seragam)": {
       "Akurasi": 0.6075949367088608,
@@ -149,19 +149,19 @@
     ],
     "Random Forest": [
       [
-        333,
-        97,
-        41
+        287,
+        116,
+        68
       ],
       [
-        50,
-        206,
-        24
+        39,
+        209,
+        32
       ],
       [
-        108,
-        83,
-        164
+        91,
+        95,
+        169
       ]
     ],
     "Naive Bayes (prior seragam)": [
@@ -192,32 +192,32 @@
     },
     {
       "model": "Random Forest",
-      "akurasi_mean": 0.6317826009152031,
-      "akurasi_std": 0.012385188368181305,
-      "f1_macro_mean": 0.6227465236616012,
-      "f1_macro_std": 0.01284626105077149
+      "akurasi_mean": 0.6302024695145334,
+      "akurasi_std": 0.013434877503413491,
+      "f1_macro_mean": 0.6260818416165851,
+      "f1_macro_std": 0.013183072975510341
     }
   ],
   "mcnemar": {
-    "b_hanya_NB_benar": 150,
-    "c_hanya_RF_benar": 221,
-    "chi2": 13.20754716981132,
-    "p_chi2": 0.00027882404035203654,
-    "p_exact": 0.00026810590326439355,
-    "signifikan_alpha_0_05": true
+    "b_hanya_NB_benar": 189,
+    "c_hanya_RF_benar": 222,
+    "chi2": 2.491484184914842,
+    "p_chi2": 0.11446373646363153,
+    "p_exact": 0.11435415564425944,
+    "signifikan_alpha_0_05": false
   },
   "bootstrap_f1_macro": {
     "RF_minus_NB": {
-      "rata2": 0.1283100033207263,
-      "ci95_bawah": 0.09407712121963142,
-      "ci95_atas": 0.1629873677231136,
+      "rata2": 0.09939172617214373,
+      "ci95_bawah": 0.06442824159751821,
+      "ci95_atas": 0.13412305555445328,
       "signifikan": true
     },
     "RF_minus_NB_prior_seragam": {
-      "rata2": 0.04095714466289586,
-      "ci95_bawah": 0.009343401755075387,
-      "ci95_atas": 0.07197314590835947,
-      "signifikan": true
+      "rata2": 0.012038867514313312,
+      "ci95_bawah": -0.02028072499797452,
+      "ci95_atas": 0.045728010444101186,
+      "signifikan": false
     }
   },
   "keyakinan": {
@@ -231,13 +231,13 @@
       "ece_10bin": 0.05996621738408516
     },
     "Random Forest": {
-      "akurasi": 0.635623869801085,
-      "confidence_rata2": 0.6389955330927692,
-      "confidence_rata2_benar": 0.6707718487775103,
-      "confidence_rata2_salah": 0.5835643918362605,
-      "gap_overconfidence": 0.003371663291684257,
-      "brier_multiclass": 0.4997590616409686,
-      "ece_10bin": 0.031265336433767756
+      "akurasi": 0.6012658227848101,
+      "confidence_rata2": 0.634065342893001,
+      "confidence_rata2_benar": 0.6735013628026445,
+      "confidence_rata2_salah": 0.5745983287435386,
+      "gap_overconfidence": 0.03279952010819087,
+      "brier_multiclass": 0.5127923121076354,
+      "ece_10bin": 0.055181662333630505
     }
   },
   "gold_standard": {
@@ -248,8 +248,8 @@
     "f1_macro_leksikon_vs_gold": 0.6842426722478955,
     "akurasi_Naive Bayes_vs_gold": 0.47,
     "f1_macro_Naive Bayes_vs_gold": 0.4174858018198237,
-    "akurasi_Random Forest_vs_gold": 0.55,
-    "f1_macro_Random Forest_vs_gold": 0.5440175995669277,
+    "akurasi_Random Forest_vs_gold": 0.54,
+    "f1_macro_Random Forest_vs_gold": 0.5373971555416548,
     "akurasi_leksikon_baseline_vs_gold": 0.6925,
     "f1_macro_leksikon_baseline_vs_gold": 0.6907902203169725,
     "kappa_leksikon_baseline_vs_gold": 0.5372025209293575,
@@ -264,7 +264,7 @@
     "n_target_ekonomi": 348,
     "f1_macro_leksikon_vs_gold_ekonomi": 0.6884393581202092,
     "f1_macro_Naive Bayes_vs_gold_ekonomi": 0.4154399924220897,
-    "f1_macro_Random Forest_vs_gold_ekonomi": 0.5361118572238638
+    "f1_macro_Random Forest_vs_gold_ekonomi": 0.5363537156873245
   },
   "distribusi_per_jenis_kanal": {
     "Berita": {

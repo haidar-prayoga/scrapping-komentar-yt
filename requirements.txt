@@ -1,15 +1,11 @@
-youtube-comment-downloader
-pandas
-numpy
-scipy
-scikit-learn
-PySastrawi
-matplotlib
-seaborn
-wordcloud
-tqdm
-setuptools
-streamlit
-pillow
-# opsional: metadata video (ambil_metadata_video.py)
-yt-dlp
+pandas==3.0.5
+numpy==2.5.2
+scipy==1.18.0
+scikit-learn==1.8.0
+PySastrawi==1.2.1
+matplotlib==3.11.1
+seaborn==0.13.2
+wordcloud==1.9.6
+tqdm==4.70.0
+streamlit==1.61.1
+pillow==12.3.0

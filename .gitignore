@@ -1,4 +1,10 @@
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 .venv/
 ~$*
+*.pkl
+.DS_Store
+Thumbs.db
+.streamlit/secrets.toml
+.pytest_cache/

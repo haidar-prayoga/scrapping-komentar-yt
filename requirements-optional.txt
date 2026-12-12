@@ -1,0 +1,5 @@
+# Dependensi opsional untuk skrip di folder scripts/
+youtube-comment-downloader==0.1.83
+yt-dlp
+xlsxwriter==3.2.9
+openpyxl
